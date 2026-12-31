@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creaturedex</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #11151c;
+  color: #edf1f7;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 28px 20px;
+  background: #202a38;
+  text-align: center;
+  border-bottom: 3px solid #65c8b0;
+}
+header h1 { margin: 0; letter-spacing: 3px; }
+header p { color: #aab8c8; }
+main { max-width: 900px; margin: auto; padding: 22px; }
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #465466;
+  background: #202a38;
+  color: white;
+  font-size: 16px;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #304052;
+  color: white;
+  cursor: pointer;
+}
+button.active { background: #65c8b0; color: #10221e; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 13px;
+}
+.creature {
+  background: #202a38;
+  border: 1px solid #344354;
+  border-radius: 12px;
+  padding: 18px 10px;
+  text-align: center;
+  cursor: pointer;
+}
+.creature:hover { border-color: #65c8b0; }
+.number { color: #8da2b6; font-size: 12px; }
+.emoji { font-size: 48px; margin: 12px; }
+.type { color: #65c8b0; font-size: 12px; }
+#profile { display: none; }
+.back { margin-bottom: 20px; }
+.profile-art { font-size: 90px; text-align: center; padding: 35px; background: #202a38; border-radius: 15px; }
+#description { line-height: 1.7; color: #c3cedb; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CREATUREDEX</h1>
+  <p>THE COMPLETE CREATURE DATABASE</p>
+</header>
+<main>
+  <section id="directory">
+    <h2>Creature Directory</h2>
+    <input id="search" placeholder="Search creatures..." oninput="render()">
+    <div class="filters" id="filters"></div>
+    <p id="count"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section id="profile">
+    <button class="back" onclick="showDirectory()">← Back to directory</button>
+    <div id="profileContent"></div>
+  </section>
+</main>
+<script>
+const creatures = [
+ {id:1,name:"Leaflet",type:"Nature",emoji:"🌿",species:"Forest creature",habitat:"Woodlands",description:"A curious little creature that inhabits dense forests and gathers fallen leaves."},
+ {id:2,name:"Bloop",type:"Water",emoji:"💧",species:"Aquatic creature",habitat:"Freshwater",description:"A friendly aquatic creature that loves exploring rivers and lakes."},
+ {id:3,name:"Cindlet",type:"Fire",emoji:"🔥",species:"Flame creature",habitat:"Volcanic regions",description:"A lively creature that produces tiny sparks when excited."},
+ {id:4,name:"Mothveil",type:"Mystery",emoji:"🦋",species:"Nocturnal creature",habitat:"Dark forests",description:"A mysterious creature that appears mostly at night."}
+];
+let activeType = "All";
+
+function render() {
+ const query = document.getElementById("search").value.toLowerCase();
+ const found = creatures.filter(c =>
+   (activeType === "All" || c.type === activeType) &&
+   (c.name.toLowerCase().includes(query) ||
+    c.type.toLowerCase().includes(query))
+ );
+ document.getElementById("count").textContent = found.length + " creatures found";
+ document.getElementById("grid").innerHTML = found.map(c => `
+ <div class="creature" onclick="showProfile(${c.id})">
+   <div class="number">#${String(c.id).padStart(3,"0")}</div>
+   <div class="emoji">${c.emoji}</div>
+   <strong>${c.name}</strong>
+   <p class="type">${c.type}</p>
+ </div>`).join("") || "<p>No creatures found.</p>";
+}
+
+function makeFilters() {
+ const types = ["All", ...new Set(creatures.map(c => c.type))];
+ document.getElementById("filters").innerHTML = types.map(t =>
+ `<button class="${t===activeType?'active':''}" onclick="activeType='${t}';makeFilters();render()">${t}</button>`
+ ).join("");
+}
+
+function showProfile(id) {
+ const c = creatures.find(x => x.id === id);
+ document.getElementById("directory").style.display = "none";
+ document.getElementById("profile").style.display = "block";
+ document.getElementById("profileContent").innerHTML = `
+ <div class="profile-art">${c.emoji}</div>
+ <p class="number">ENTRY #${String(c.id).padStart(3,"0")}</p>
+ <h1>${c.name}</h1>
+ <p class="type">${c.type}</p>
+ <h3>Species</h3><p>${c.species}</p>
+ <h3>Habitat</h3><p>${c.habitat}</p>
+ <h3>Description</h3><p id="description">${c.description}</p>`;
+}
+
+function showDirectory() {
+ document.getElementById("profile").style.display = "none";
+ document.getElementById("directory").style.display = "block";
+}
+
+makeFilters();
+render();
+</script>
+</body>
+</html>
