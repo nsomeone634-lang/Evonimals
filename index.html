@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Creaturedex</title>
+<title>Evonimal Encyclopedia</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -62,76 +62,180 @@ button.active { background: #65c8b0; color: #10221e; }
 .creature:hover { border-color: #65c8b0; }
 .number { color: #8da2b6; font-size: 12px; }
 .emoji { font-size: 48px; margin: 12px; }
-.type { color: #65c8b0; font-size: 12px; }
+.level { color: #65c8b0; font-size: 12px; }
 #profile { display: none; }
 .back { margin-bottom: 20px; }
-.profile-art { font-size: 90px; text-align: center; padding: 35px; background: #202a38; border-radius: 15px; }
+.profile-art {
+  font-size: 90px;
+  text-align: center;
+  padding: 35px;
+  background: #202a38;
+  border-radius: 15px;
+}
 #description { line-height: 1.7; color: #c3cedb; }
+.info-section { margin-top: 22px; }
+.info-section h3 { color: #65c8b0; margin-bottom: 7px; }
+.info-section p { line-height: 1.6; color: #c3cedb; }
+.evolution-link {
+  color: #65c8b0;
+  text-decoration: underline;
+  cursor: pointer;
+}
 </style>
 </head>
 <body>
+
 <header>
-  <h1>CREATUREDEX</h1>
+  <h1>EVONIMAL ENCYCLOPEDIA</h1>
   <p>THE COMPLETE CREATURE DATABASE</p>
 </header>
+
 <main>
   <section id="directory">
     <h2>Creature Directory</h2>
-    <input id="search" placeholder="Search creatures..." oninput="render()">
+    <input id="search" placeholder="Search Evonimals..." oninput="render()">
     <div class="filters" id="filters"></div>
     <p id="count"></p>
     <div class="grid" id="grid"></div>
   </section>
+
   <section id="profile">
     <button class="back" onclick="showDirectory()">← Back to directory</button>
     <div id="profileContent"></div>
   </section>
 </main>
+
 <script>
 const creatures = [
- {id:1,name:"Leaflet",type:"Nature",emoji:"🌿",species:"Forest creature",habitat:"Woodlands",description:"A curious little creature that inhabits dense forests and gathers fallen leaves."},
- {id:2,name:"Bloop",type:"Water",emoji:"💧",species:"Aquatic creature",habitat:"Freshwater",description:"A friendly aquatic creature that loves exploring rivers and lakes."},
- {id:3,name:"Cindlet",type:"Fire",emoji:"🔥",species:"Flame creature",habitat:"Volcanic regions",description:"A lively creature that produces tiny sparks when excited."},
- {id:4,name:"Mothveil",type:"Mystery",emoji:"🦋",species:"Nocturnal creature",habitat:"Dark forests",description:"A mysterious creature that appears mostly at night."}
+ {
+  id: 1,
+  name: "Evomoth",
+  emoji: "🦣",
+  level: "Evolved",
+  evolvesFrom: ["Evomoo"],
+  evolvesTo: [],
+  evolites: ["Earth", "Frost"],
+  habitats: ["Snowy Mountains", "Taiga"],
+  powers: [
+    "Cold-Resistance Wool",
+    "Powerful Tusks",
+    "Massive Size"
+  ],
+  attacks: [
+    "Blizzard Tusks",
+    "Gaia Stomp"
+  ],
+  description: "While docile, Evomoths possess great strength. They often help weak or lost Evonimals. Their thick layer of wool protects them from not only the cold weather of their habitats but also from many weaker attacks; which combined with their huge bodies gives them great durability. In combat they can use Gaia Stomp to crush the foe, or Blizzard Tusks to strike bigger foes with their tusks that have naturally grown a layer of ice on them during the Evomoth's life in the cold weather."
+ }
 ];
-let activeType = "All";
+
+let activeLevel = "All";
 
 function render() {
  const query = document.getElementById("search").value.toLowerCase();
- const found = creatures.filter(c =>
-   (activeType === "All" || c.type === activeType) &&
-   (c.name.toLowerCase().includes(query) ||
-    c.type.toLowerCase().includes(query))
- );
- document.getElementById("count").textContent = found.length + " creatures found";
+
+ const found = creatures.filter(c => {
+   const searchable = [
+     c.name,
+     c.level,
+     ...c.evolvesFrom,
+     ...c.evolvesTo,
+     ...c.evolites,
+     ...c.habitats,
+     ...c.powers,
+     ...c.attacks,
+     c.description
+   ].join(" ").toLowerCase();
+
+   return (activeLevel === "All" || c.level === activeLevel)
+     && searchable.includes(query);
+ });
+
+ document.getElementById("count").textContent =
+   found.length + (found.length === 1 ? " Evonimal found" : " Evonimals found");
+
  document.getElementById("grid").innerHTML = found.map(c => `
  <div class="creature" onclick="showProfile(${c.id})">
    <div class="number">#${String(c.id).padStart(3,"0")}</div>
    <div class="emoji">${c.emoji}</div>
    <strong>${c.name}</strong>
-   <p class="type">${c.type}</p>
- </div>`).join("") || "<p>No creatures found.</p>";
+   <p class="level">${c.level}</p>
+ </div>`).join("") || "<p>No Evonimals found.</p>";
 }
 
 function makeFilters() {
- const types = ["All", ...new Set(creatures.map(c => c.type))];
- document.getElementById("filters").innerHTML = types.map(t =>
- `<button class="${t===activeType?'active':''}" onclick="activeType='${t}';makeFilters();render()">${t}</button>`
+ const levels = ["All", "Unevolved", "Evolved", "Legendary"];
+
+ document.getElementById("filters").innerHTML = levels.map(level =>
+ `<button class="${level === activeLevel ? 'active' : ''}"
+ onclick="activeLevel='${level}';makeFilters();render()">${level}</button>`
  ).join("");
+}
+
+function evolutionDisplay(names) {
+ if (!names.length) return "None";
+
+ return names.map(name => {
+   const creature = creatures.find(c =>
+     c.name.toLowerCase() === name.toLowerCase()
+   );
+
+   if (creature) {
+     return `<span class="evolution-link"
+       onclick="showProfile(${creature.id})">${name}</span>`;
+   }
+
+   return name;
+ }).join(", ");
 }
 
 function showProfile(id) {
  const c = creatures.find(x => x.id === id);
+
  document.getElementById("directory").style.display = "none";
  document.getElementById("profile").style.display = "block";
+
  document.getElementById("profileContent").innerHTML = `
  <div class="profile-art">${c.emoji}</div>
+
  <p class="number">ENTRY #${String(c.id).padStart(3,"0")}</p>
  <h1>${c.name}</h1>
- <p class="type">${c.type}</p>
- <h3>Species</h3><p>${c.species}</p>
- <h3>Habitat</h3><p>${c.habitat}</p>
- <h3>Description</h3><p id="description">${c.description}</p>`;
+ <p class="level">${c.level}</p>
+
+ <div class="info-section">
+   <h3>Evolves From</h3>
+   <p>${evolutionDisplay(c.evolvesFrom)}</p>
+ </div>
+
+ <div class="info-section">
+   <h3>Evolves To</h3>
+   <p>${evolutionDisplay(c.evolvesTo)}</p>
+ </div>
+
+ <div class="info-section">
+   <h3>Evolites</h3>
+   <p>${c.evolites.join(", ")}</p>
+ </div>
+
+ <div class="info-section">
+   <h3>Habitats</h3>
+   <p>${c.habitats.join(", ")}</p>
+ </div>
+
+ <div class="info-section">
+   <h3>Powers</h3>
+   <p>${c.powers.join(", ")}</p>
+ </div>
+
+ <div class="info-section">
+   <h3>Attacks</h3>
+   <p>${c.attacks.join(", ")}</p>
+ </div>
+
+ <div class="info-section">
+   <h3>Description</h3>
+   <p id="description">${c.description}</p>
+ </div>`;
 }
 
 function showDirectory() {
@@ -142,5 +246,6 @@ function showDirectory() {
 makeFilters();
 render();
 </script>
+
 </body>
 </html>
